@@ -5,7 +5,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:ital,wght@0,400;0,500;0,700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 canvas,#st{position:fixed;left:50%;top:50%;width:598px;height:576px;transform-origin:0 0}
 #st{font-family:'Fira Code',monospace;color:#fff;transition:opacity .5s}
 #st div{position:absolute;left:23px;white-space:pre;font-size:20.3px;line-height:24px}
@@ -99,7 +99,7 @@ let started=false;
 function go(){if(started)return;started=true;
  tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');
  st.style.opacity=0;setTimeout(()=>{st.remove();t0=performance.now();requestAnimationFrame(draw)},600)}
-addEventListener('click',go);
+addEventListener('pointerup',go);$('btn').onclick=go;
 (async()=>{
  await sleep(400);$('l2').textContent='[status]';
  await sleep(500);await type($('l1'),'[system] Initializing heart.PROTOCOL_v2.0...');
