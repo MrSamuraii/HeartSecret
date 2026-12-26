@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>heart</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:ital,wght@0,400;0,500;0,700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+canvas,#st{position:fixed;left:50%;top:50%;width:598px;height:576px;transform-origin:0 0}
+#st{font-family:'Fira Code',monospace;color:#fff;transition:opacity .5s}
+#st div{position:absolute;left:23px;white-space:pre;font-size:20.3px;line-height:24px}
+.p{color:#e8265e;text-shadow:0 0 10px #e8265e99}
+.g{color:#4ade80;text-shadow:0 0 10px #4ade8099;font-weight:700}
+.f{opacity:0;transition:opacity .6s}.on{opacity:1}
+#btn{top:325px;width:341px;height:58px;border:1px solid #f0246a;background:#86001f;display:flex;align-items:center;font-weight:700;letter-spacing:1px}
+#st #btn{font-size:17px}
+#btn.on{animation:pl 1.6s ease-in-out .6s infinite alternate}
+@keyframes pl{to{background:#c80036;box-shadow:0 0 18px #c8003666}}
+#btn svg{margin:0 17px 0 31px}
+</style></head><body>
+<div id="st">
+<div id="l1" class="p" style="top:152px"></div>
+<div id="l2" style="top:193px;font-weight:700"></div>
+<div id="l3" class="f" style="top:267px;font-style:italic;font-size:20px">&gt; Секретное сообщение для тебя, открой его</div>
+<div id="btn" class="f"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>СЕКРЕТНОЕ СООБЩЕНИЕ</div>
+<div id="l4" class="f" style="top:416px;font-size:15px;color:#999">(или просто нажми в любом месте)</div>
+</div>
+<canvas id="c"></canvas>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#000000');tg.setBackgroundColor('#000000')}catch(e){}}
+const $=id=>document.getElementById(id),st=$('st'),c=$('c'),x=c.getContext('2d');
+let k=1;
+function fit(){k=Math.min(innerWidth/598,innerHeight/576);
+ const t=`scale(${k}) translate(-299px,-288px)`;st.style.transform=c.style.transform=t;
+ c.width=598*k*devicePixelRatio;c.height=576*k*devicePixelRatio}
+onresize=fit;fit();
+
+const L={I:'Ich liebe dich',T:'Ti amo',S:'Σ’ αγαπώ',M:'Te amo',A:'Anh yêu em',H:'Ik hou van jou',K:'사랑해',P:'愛してる',B:'Aku cinta kamu',R:'ฉันรักเธอ',V:'Seni seviyorum',J:"Je t'aime",G:'Jag älskar dig',N:'मैं तुमसे प्यार करता हूँ',Z:'我爱你',Y:'Я тебе кохаю',E:'Eu te amo',L:'Я тебя люблю',O:'I love you',C:'Kocham cię'};
+// y | код,левый край,правый край (сняты с видео)
+const ROWS=`61|I,79,167 T,179,217 S,374,426 M,469,509
+81|P,56,104 B,141,244 A,343,401 H,418,487 K,508,535
+103|R,32,80 M,103,147 J,167,211 K,233,260 V,326,421 T,449,486 K,516,552
+124|G,19,97 N,123,219 Z,243,272 I,312,378 Y,388,455 R,465,517 K,533,566
+145|N,7,103 E,113,179 Z,190,229 R,244,283 M,310,353 H,362,441 V,451,527 Z,539,576
+167|L,11,101 E,119,175 M,192,227 O,242,289 L,303,376 B,385,480 V,489,583
+188|R,8,52 G,63,132 I,140,228 S,239,285 H,292,371 S,381,438 O,448,507 E,517,584
+209|N,5,103 K,112,148 Y,161,228 C,238,315 I,325,391 Z,402,436 A,447,505 I,515,580
+230|Y,15,82 L,96,186 J,201,250 K,264,301 S,316,362 H,375,469 G,480,573
+251|J,27,85 M,93,133 S,142,195 P,206,255 K,270,297 H,305,373 R,380,424 B,431,525 Z,533,563
+272|S,36,93 G,104,173 O,181,227 J,236,285 C,294,360 M,370,414 E,424,491 R,501,550
+293|V,55,149 R,158,210 O,217,262 B,270,346 K,355,389 J,399,443 T,451,489 R,498,537
+314|K,70,100 B,109,211 M,221,265 T,274,311 S,318,381 E,387,436 V,445,520
+335|K,91,126 T,137,178 I,185,259 R,268,306 S,315,361 P,372,421 C,435,501
+357|Y,113,196 M,207,251 K,263,296 T,308,346 O,355,413 E,423,478
+378|T,133,171 Z,185,215 S,230,276 I,289,376 A,389,455
+399|C,156,228 I,237,318 P,331,371 M,388,432
+421|H,179,258 T,281,314 A,338,409
+442|T,205,245 P,261,297 A,313,386
+463|I,227,315 T,325,363
+484|T,245,282 J,293,343
+505|K,278,311
+526|K,281,308`;
+const rows=ROWS.split('\n').map(l=>{const [y,r]=l.split('|');return r.split(' ').map(s=>{const [w,a,b]=s.split(',');return{t:L[w],x:(+a+ +b)/2,w:b-a,y:+y}})});
+// порядок как в видео: правая половина сверху вниз, левая снизу вверх, потом заливка
+const at=(r,left)=>rows[r].find(w=>Math.abs((w.x-w.w/2)-left)<2);
+const order=[];const add=w=>{if(w&&!order.includes(w))order.push(w)};
+[[0,374],[1,343],[2,326],[3,312],[4,310],[5,303],[0,469]].forEach(p=>add(at(...p)));
+rows.slice(1).forEach(r=>add(r[r.length-1]));
+rows.slice(0,-2).reverse().forEach(r=>add(r[0]));
+[[0,79],[0,179],[1,141],[2,233],[3,243],[4,244],[5,242]].forEach(p=>add(at(...p)));
+const rest=rows.flat().filter(w=>!order.includes(w)).sort(()=>Math.random()-.5);
+const nOut=order.length;order.push(...rest);
+const OUT=6.5,FILL=6.5;
+order.forEach((w,i)=>w.d=i<nOut?i*OUT/nOut:OUT+(i-nOut)*FILL/rest.length);
+const END=OUT+FILL+1.2,CYCLE=END+1.6;
+
+const FONT='px -apple-system,Roboto,Arial,sans-serif';
+let t0=0;
+function draw(now){
+ const t=(now-t0)/1000%CYCLE,s=k*devicePixelRatio;
+ x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,598,576);
+ x.textAlign='center';x.textBaseline='middle';
+ const all=t>END?Math.max(0,1-(t-END)):1;
+ for(const w of order){
+  const a=t-w.d;if(a<0)continue;
+  x.font='700 20'+FONT;const size=20*w.w/x.measureText(w.t).width;
+  x.font='700 '+size+FONT;
+  const q=Math.min(1,Math.max(0,(a-.35)/.6)); // белый -> красный
+  x.fillStyle=`rgb(${255-33*q},${255-218*q},${255-193*q})`;
+  x.globalAlpha=Math.min(1,a/.3)*all;
+  x.fillText(w.t,w.x,w.y);
+ }
+ requestAnimationFrame(draw);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function type(el,text,cls){const s=document.createElement('span');if(cls)s.className=cls;el.append(s);for(const ch of text){s.textContent+=ch;await sleep(30)}}
+let started=false;
+function go(){if(started)return;started=true;
+ tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('medium');
+ st.style.opacity=0;setTimeout(()=>{st.remove();t0=performance.now();requestAnimationFrame(draw)},600)}
+addEventListener('click',go);
+(async()=>{
+ await sleep(400);$('l2').textContent='[status]';
+ await sleep(500);await type($('l1'),'[system] Initializing heart.PROTOCOL_v2.0...');
+ await sleep(300);const r=document.createElement('span');r.className='g';r.textContent=' READY';$('l2').append(r);
+ for(const id of ['l3','btn','l4']){await sleep(450);$(id)&&$(id).classList.add('on')}
+})();
+</script></body></html>
